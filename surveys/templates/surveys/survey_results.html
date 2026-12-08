@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты опроса</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f3f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin: 20px auto;
+            max-width: 850px;
+            border-radius: 12px;
+        }
+
+        .option {
+            margin: 15px 0;
+        }
+
+        .bar {
+            background: #e5e7eb;
+            height: 12px;
+            border-radius: 10px;
+            margin-top: 5px;
+        }
+
+        .bar-fill {
+            background: #3498db;
+            height: 12px;
+            border-radius: 10px;
+        }
+
+        canvas {
+            max-height: 300px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Результаты опроса</h1>
+
+<div class="card">
+    <h2>{{ survey.title }}</h2>
+    <p>Количество участников: <strong>{{ participants_count }}</strong></p>
+</div>
+
+{% for item in results %}
+<div class="card">
+
+    <h2>{{ item.question.text }}</h2>
+
+    {% for option in item.options %}
+    <div class="option">
+        <strong>{{ option.option.text }}</strong>
+        — {{ option.count }} ответов
+        ({{ option.percentage }}%)
+
+        <div class="bar">
+            <div class="bar-fill"
+                 style="width: {{ option.percentage }}%;">
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <canvas id="chart{{ forloop.counter }}"></canvas>
+
+    <script>
+        new Chart(
+            document.getElementById('chart{{ forloop.counter }}'),
+            {
+                type: 'bar',
+                data: {
+                    labels: [
+                        {% for option in item.options %}
+                        '{{ option.option.text|escapejs }}',
+                        {% endfor %}
+                    ],
+                    datasets: [{
+                        label: 'Количество ответов',
+                        data: [
+                            {% for option in item.options %}
+                            {{ option.count }},
+                            {% endfor %}
+                        ],
+                        backgroundColor: '#3498db'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0
+                            }
+                        }
+                    }
+                }
+            }
+        );
+    </script>
+
+</div>
+{% endfor %}
+
+<p style="text-align:center;">
+    <a href="{% url 'survey_list' %}">Вернуться к опросам</a>
+</p>
+
+</body>
+</html>

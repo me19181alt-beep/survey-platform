@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Платформа онлайн-опросов</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f3f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .survey {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+        }
+
+        a {
+            color: #2878b8;
+            margin-right: 12px;
+        }
+
+        button {
+            padding: 9px 15px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .messages {
+            background: #e1f5e7;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Платформа онлайн-опросов</h1>
+
+        <div>
+            {% if user.is_authenticated %}
+                <span>Вы вошли как: {{ user.username }}</span>
+
+                <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a>
+                <a href="{% url 'register' %}">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="messages">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <p>Выберите опрос, который хотите пройти.</p>
+
+    {% for survey in surveys %}
+
+        <div class="survey">
+
+            <h2>{{ survey.title }}</h2>
+
+            <p>{{ survey.description }}</p>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'survey_detail' survey.id %}">
+                    Пройти опрос
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}">
+                    Войдите, чтобы пройти опрос
+                </a>
+            {% endif %}
+
+            <br><br>
+
+            {% if user.is_authenticated %}
+                {% if survey.author == user or user.is_staff %}
+                    <a href="{% url 'survey_results' survey.id %}">
+                        Посмотреть статистику
+                    </a>
+                {% endif %}
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>Пока нет доступных опросов.</p>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

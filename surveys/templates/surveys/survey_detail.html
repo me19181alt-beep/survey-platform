@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ survey.title }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #263b63;
+        }
+
+        .question {
+            margin: 25px 0;
+            padding: 15px;
+            background: #f7f9fc;
+            border-radius: 8px;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0;
+            cursor: pointer;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        a {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>{{ survey.title }}</h1>
+
+    <p>{{ survey.description }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% for question in questions %}
+
+            <div class="question">
+
+                <h3>{{ question.text }}</h3>
+
+                {% for option in question.options.all %}
+
+                    <label>
+                        <input
+                            type="radio"
+                            name="question_{{ question.id }}"
+                            value="{{ option.id }}"
+                            required
+                        >
+                        {{ option.text }}
+                    </label>
+
+                {% empty %}
+
+                    <p>Для этого вопроса пока нет вариантов ответа.</p>
+
+                {% endfor %}
+
+            </div>
+
+        {% empty %}
+
+            <p>В этом опросе пока нет вопросов.</p>
+
+        {% endfor %}
+
+        <button type="submit">Отправить ответы</button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'survey_list' %}">Назад к опросам</a>
+
+</div>
+
+</body>
+</html>
